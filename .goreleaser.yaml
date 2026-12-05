@@ -1,0 +1,30 @@
+version: 2
+project_name: mcp-llm-qa
+
+builds:
+  - binary: mcp-llm-qa
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin]
+    goarch: [amd64, arm64, arm]
+    goarm: ["7"]
+    ignore:
+      - goos: darwin
+        goarch: arm
+    ldflags:
+      - -s -w -X main.version={{ .Tag }}
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
+    files:
+      - README.md
+      - LICENSE
+      - deploy/mcp-llm-qa.service
+
+checksum:
+  name_template: checksums.txt
+
+release:
+  github:
+    owner: LinuxSuRen
+    name: mcp-llm-qa
